@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playbook Unificado — Grupo RJ Compressores</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700;800&display=swap');
+  :root {
+    --azul:#1a3a6b;--azul-medio:#1e4fa0;--azul-claro:#3b82f6;
+    --acento:#f59e0b;--acento-suave:#fef3c7;
+    --cinza-escuro:#1e293b;--cinza-medio:#475569;--cinza-claro:#f1f5f9;
+    --branco:#fff;--verde:#10b981;--vermelho:#ef4444;--laranja:#f97316;--roxo:#8b5cf6;--borda:#e2e8f0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Sora',sans-serif;background:#f8fafc;color:var(--cinza-escuro);line-height:1.6}
+  .header{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-medio) 100%);color:#fff;padding:48px 40px 36px;position:relative;overflow:hidden}
+  .header::before{content:'';position:absolute;top:-80px;right:-80px;width:350px;height:350px;border-radius:50%;background:rgba(255,255,255,.04)}
+  .header-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--acento);margin-bottom:10px}
+  .header h1{font-size:30px;font-weight:800;line-height:1.2;margin-bottom:6px}
+  .header p{font-size:13px;color:rgba(255,255,255,.65);max-width:520px}
+  .header-meta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+  .meta-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;color:rgba(255,255,255,.9)}
+  .meta-pill span{color:var(--acento);margin-right:5px}
+  .filtros-wrap{background:#fff;border-bottom:1px solid var(--borda);padding:18px 40px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+  .filtros-titulo{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cinza-medio);margin-bottom:10px}
+  .filtros-row{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end}
+  .filtro-grupo{display:flex;flex-direction:column;gap:5px}
+  .filtro-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--cinza-medio)}
+  .filtro-btns{display:flex;gap:5px;flex-wrap:wrap}
+  .filtro-btn{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--borda);background:#fff;color:var(--cinza-medio);transition:all .15s;font-family:'Sora',sans-serif}
+  .filtro-btn:hover{border-color:var(--azul-claro);color:var(--azul)}
+  .filtro-btn.at{background:var(--azul);border-color:var(--azul);color:#fff}
+  .filtro-btn.at-p{background:var(--roxo);border-color:var(--roxo);color:#fff}
+  .filtro-btn.at-t{background:var(--laranja);border-color:var(--laranja);color:#fff}
+  .filtro-btn.at-c{background:var(--verde);border-color:var(--verde);color:#fff}
+  .btn-limpar{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--vermelho);background:#fff;color:var(--vermelho);transition:all .15s;font-family:'Sora',sans-serif}
+  .btn-limpar:hover{background:var(--vermelho);color:#fff}
+  .contador{background:#fff;padding:9px 40px;border-bottom:1px solid var(--borda);font-size:12px;color:var(--cinza-medio)}
+  .contador strong{color:var(--azul)}
+  .container{max-width:960px;margin:0 auto;padding:28px 24px}
+  .cenario{margin-bottom:16px;border-radius:12px;overflow:hidden;border:1px solid var(--borda);transition:box-shadow .2s}
+  .cenario:hover{box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  .cenario.oculto{display:none}
+  .ch{background:linear-gradient(135deg,var(--azul) 0%,var(--azul-medio) 100%);padding:16px 22px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;user-select:none}
+  .ch-left{display:flex;align-items:center;gap:12px}
+  .cnum{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--acento);flex-shrink:0}
+  .ctit{font-size:15px;font-weight:700;margin-bottom:2px}
+  .csub{font-size:11px;color:rgba(255,255,255,.65)}
+  .ctags{display:flex;gap:5px;flex-wrap:wrap}
+  .ctag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9)}
+  .carrow{font-size:11px;color:rgba(255,255,255,.7);transition:transform .2s;flex-shrink:0}
+  .cenario.aberto .carrow{transform:rotate(180deg)}
+  .cb{background:#fff;display:none;padding:22px}
+  .cenario.aberto .cb{display:block}
+  .toque{margin-bottom:8px;border:1px solid var(--borda);border-radius:10px;overflow:hidden}
+  .toque summary{background:var(--cinza-claro);padding:11px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;user-select:none;transition:background .15s}
+  .toque summary:hover{background:#e2e8f0}
+  .toque[open] summary{background:#e2e8f0;border-bottom:1px solid var(--borda)}
+  .toque summary::-webkit-details-marker{display:none}
+  .tl{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;color:var(--cinza-medio);text-transform:uppercase;letter-spacing:1px}
+  .tr{display:flex;align-items:center;gap:5px}
+  .ta{font-size:10px;color:var(--cinza-medio);transition:transform .2s}
+  .toque[open] .ta{transform:rotate(180deg)}
+  .tb{padding:14px}
+  .badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+  .bf{background:#dbeafe;color:#1e40af}
+  .bm{background:#fef3c7;color:#92400e}
+  .bq{background:#d1fae5;color:#065f46}
+  .br{background:#f0fdf4;color:#166534;border:1px solid #86efac}
+  .be{background:#dbeafe;color:#1e40af}
+  .bl{background:#e0f2fe;color:#0369a1}
+  .bw{background:#d1fae5;color:#065f46}
+  .bli{background:#fef3c7;color:#92400e}
+  .bbu{background:#fee2e2;color:#991b1b}
+  .assunto{font-family:'DM Mono',monospace;font-size:10px;color:var(--cinza-medio);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+  .assunto span{color:var(--azul-medio);font-weight:500}
+  .script{font-size:13px;line-height:1.85;color:var(--cinza-escuro);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:13px 15px;white-space:pre-wrap;margin-top:6px}
+  .script em{color:var(--azul-claro);font-style:normal;font-weight:700;background:#eff6ff;padding:1px 4px;border-radius:3px}
+  .dica{border-radius:6px;padding:8px 12px;font-size:12px;margin-top:8px;display:flex;gap:7px;align-items:flex-start}
+  .di{background:#dbeafe;border:1px solid #93c5fd;color:#1e3a8a}
+  .do{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46}
+  .dw{background:var(--acento-suave);border:1px solid #fcd34d;color:#78350f}
+  .sub{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--cinza-medio);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+  .sub::after{content:'';flex:1;height:1px;background:var(--borda)}
+  .tips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .tip{background:var(--cinza-claro);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--cinza-medio);border-left:3px solid var(--azul-claro)}
+  .tip strong{display:block;color:var(--cinza-escuro);margin-bottom:2px;font-size:11px}
+  .tw{overflow-x:auto;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:var(--azul);color:#fff;padding:8px 12px;text-align:left;font-weight:600;font-size:11px}
+  td{padding:8px 12px;border-bottom:1px solid var(--borda);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .cl{list-style:none}
+  .cl li{padding:8px 0;border-bottom:1px solid var(--borda);font-size:13px;display:flex;gap:8px;color:var(--cinza-medio)}
+  .cl li:last-child{border-bottom:none}
+  .cl li::before{content:'☐';font-size:15px;color:var(--azul-claro);flex-shrink:0}
+  .vazio{text-align:center;padding:60px 20px;color:var(--cinza-medio)}
+  .vazio-icon{font-size:40px;margin-bottom:12px}
+  .footer{background:var(--azul);color:rgba(255,255,255,.6);text-align:center;padding:20px;font-size:11px;font-family:'DM Mono',monospace;margin-top:16px}
+  .footer strong{color:#fff}
+  @media(max-width:600px){
+    .header{padding:28px 16px 20px}.header h1{font-size:22px}
+    .filtros-wrap{padding:12px 14px}.filtros-row{gap:10px}
+    .container{padding:14px 10px}.tips{grid-template-columns:1fr}
+    .ch{flex-direction:column;align-items:flex-start}.contador{padding:8px 14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">📋 Playbook Comercial v2.0 — Unificado</div>
+  <h1>Playbook de Prospecção<br>Grupo RJ Compressores</h1>
+  <p>Scripts e cadências unificados. Filtre por categoria, perfil, temperatura ou canal e acesse só o que precisa.</p>
+  <div class="header-meta">
+    <div class="meta-pill"><span>📋</span> 13 cenários</div>
+    <div class="meta-pill"><span>👤</span> 4 perfis de lead</div>
+    <div class="meta-pill"><span>📱</span> 4 canais</div>
+    <div class="meta-pill"><span>⚙️</span> Ar comprimido industrial</div>
+  </div>
+</div>
+
+<div class="filtros-wrap">
+  <div class="filtros-titulo">Filtrar cenários</div>
+  <div class="filtros-row">
+    <div class="filtro-grupo">
+      <div class="filtro-label">📋 Categoria</div>
+      <div class="filtro-btns">
+        <button class="filtro-btn at" data-f="cat" data-v="todos">Todos</button>
+        <button class="filtro-btn" data-f="cat" data-v="scripts">Scripts</button>
+        <button class="filtro-btn" data-f="cat" data-v="cadencias">Cadências</button>
+        <button class="filtro-btn" data-f="cat" data-v="objecoes">Objeções</button>
+        <button class="filtro-btn" data-f="cat" data-v="checklist">Checklist</button>
+      </div>
+    </div>
+    <div class="filtro-grupo">
+      <div class="filtro-label">👤 Perfil do Lead</div>
+      <div class="filtro-btns">
+        <button class="filtro-btn at" data-f="perfil" data-v="todos">Todos</button>
+        <button class="filtro-btn" data-f="perfil" data-v="pcm">PCM / Manutenção</button>
+        <button class="filtro-btn" data-f="perfil" data-v="comprador">Comprador</button>
+        <button class="filtro-btn" data-f="perfil" data-v="gerente">Gerente / Diretor</button>
+        <button class="filtro-btn" data-f="perfil" data-v="coordenador">Coordenador</button>
+      </div>
+    </div>
+    <div class="filtro-grupo">
+      <div class="filtro-label">🌡️ Temperatura</div>
+      <div class="filtro-btns">
+        <button class="filtro-btn at" data-f="temp" data-v="todos">Todos</button>
+        <button class="filtro-btn" data-f="temp" data-v="frio">Frio</button>
+        <button class="filtro-btn" data-f="temp" data-v="morno">Morno</button>
+        <button class="filtro-btn" data-f="temp" data-v="quente">Quente</button>
+      </div>
+    </div>
+    <div class="filtro-grupo">
+      <div class="filtro-label">📱 Canal</div>
+      <div class="filtro-btns">
+        <button class="filtro-btn at" data-f="canal" data-v="todos">Todos</button>
+        <button class="filtro-btn" data-f="canal" data-v="linkedin">LinkedIn</button>
+        <button class="filtro-btn" data-f="canal" data-v="email">E-mail</button>
+        <button class="filtro-btn" data-f="canal" data-v="whatsapp">WhatsApp</button>
+        <button class="filtro-btn" data-f="canal" data-v="ligacao">Ligação</button>
+      </div>
+    </div>
+    <button class="btn-limpar" onclick="limpar()">✕ Limpar</button>
+  </div>
+</div>
+
+<div class="contador">Exibindo <strong id="count">13</strong> de 13 cenários</div>
+
+<div class="container">
+
+<!-- C01 LINKEDIN -->
+<div class="cenario" data-cat="scripts" data-perfil="pcm comprador gerente coordenador" data-temp="frio" data-canal="linkedin" id="c01">
+  <div class="ch" onclick="tog('c01')">
+    <div class="ch-left"><div class="cnum">01</div><div><div class="ctit">Scripts LinkedIn — Abordagem Fria</div><div class="csub">Convite de conexão + primeira mensagem por perfil</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">LinkedIn</span><span class="ctag">Frio</span><span class="ctag">Todos os perfis</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <div class="sub">Convite de Conexão</div>
+    <details class="toque"><summary><span class="tl">Script 01 — Convite direto</span><span class="tr"><span class="badge bf">Lead Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Olá, <em>[Nome]</em>! Trabalho com soluções em ar comprimido para indústrias da Região Serrana e Meio Oeste de SC. Acredito que pode ser interessante trocarmos uma ideia. Aceita a conexão?</div><div class="dica di">💡 Convite curto e sem vender nada. O objetivo é só a conexão.</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 02 — Convite com gancho da empresa</span><span class="tr"><span class="badge bf">Lead Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Olá, <em>[Nome]</em>! Vi que você atua na área de manutenção da <em>[Empresa]</em>. Trabalho com gestão de sistemas de ar comprimido para indústrias da região — pode ser uma boa trocar uma ideia. Aceita a conexão?</div></div></details>
+    <div class="sub">Primeira Mensagem — Por Perfil</div>
+    <details class="toque"><summary><span class="tl">Script 03 — Para PCM / Gestor de Manutenção</span><span class="tr"><span class="badge br">✅ Recomendado</span><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! Obrigado por aceitar.
+
+Na maioria das fábricas que visito, o compressor não tem dono. O mecânico cuida de 15 máquinas, o supervisor tem 20 prioridades — e o compressor vai ficando pra depois. Até o dia que para.
+
+A RJ Serrana oferece contrato com técnico dedicado, visita programada e relatório de acompanhamento. Você não precisa ter especialista interno — a gente faz esse papel.
+
+Se isso faz sentido pra <em>[Empresa]</em>, posso te mandar um material mais detalhado. Como prefere continuar — aqui pelo LinkedIn ou por e-mail?</div><div class="dica do">✅ Script validado em campo. Adapte o nome da empresa.</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 04 — Para Coordenador de Manutenção</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! Obrigado pela conexão.
+
+Sei que coordenar manutenção industrial é equilibrar prazo, recurso e confiabilidade ao mesmo tempo. Quando o compressor entra nessa equação sem um plano preventivo claro, vira bomba-relógio.
+
+Trabalhamos com contratos de manutenção preventiva em ar comprimido — técnico dedicado, plano por horímetro, relatório de cada intervenção. Nada cai de surpresa.
+
+Vale uma conversa rápida sobre como está isso na <em>[Empresa]</em>?</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 05 — Para Gerente / Diretor Industrial</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! Obrigado por aceitar.
+
+Uma parada não programada no compressor pode travar a linha inteira — e o custo de uma hora parada supera em muito o custo de um contrato preventivo anual.
+
+O Grupo RJ Compressores oferece gestão completa do sistema de ar comprimido: plano preventivo, técnico dedicado e relatório de acompanhamento. Sua equipe foca na produção, a gente cuida do ar.
+
+Faz sentido conversarmos sobre como isso funcionaria na <em>[Empresa]</em>?</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 06 — Para Comprador / Suprimentos</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! Obrigado pela conexão.
+
+Trabalho com contratos de manutenção preventiva para compressores industriais na região. Nosso modelo: contrato anual com escopo definido, visitas programadas e custo previsível — sem surpresas no orçamento.
+
+Se a <em>[Empresa]</em> estiver avaliando fornecedores nessa área ou quiser ter uma segunda referência, posso te mandar nosso material. Faz sentido?</div><div class="dica di">💡 Para comprador: foque em previsibilidade de custo e SLA. Evite linguagem muito técnica.</div></div></details>
+    <div class="tips">
+      <div class="tip"><strong>⏱ Timing</strong>Envie a 1ª mensagem em até 24h após a conexão.</div>
+      <div class="tip"><strong>📏 Tamanho</strong>Caber numa tela de celular. Mais de 5 linhas, corte.</div>
+      <div class="tip"><strong>🚫 Evite</strong>"Gostaria de apresentar nossa empresa..." — genérico.</div>
+      <div class="tip"><strong>🔄 Follow-up</strong>Sem resposta em 5 dias: "Ficou alguma dúvida?" — só isso.</div>
+    </div>
+  </div>
+</div>
+
+<!-- C02 EMAIL -->
+<div class="cenario" data-cat="scripts" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno" data-canal="email" id="c02">
+  <div class="ch" onclick="tog('c02')">
+    <div class="ch-left"><div class="cnum">02</div><div><div class="ctit">Scripts E-mail — Abordagem e Follow-up</div><div class="csub">Apresentação inicial por perfil + follow-up</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">E-mail</span><span class="ctag">Frio/Morno</span><span class="ctag">Todos os perfis</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <div class="sub">Apresentação — Pós LinkedIn</div>
+    <details class="toque"><summary><span class="tl">Script 07 — Consultivo (PCM / Coordenador)</span><span class="tr"><span class="badge br">✅ Recomendado</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Ar comprimido na [Empresa] — o que a gente resolve sem você precisar parar a linha</span></div>
+    <div class="script">Olá, <em>[Nome]</em>! Tudo bem?
+
+Agradecido pelo retorno — vamos pra cá mesmo.
+
+Segue em anexo nosso folder. A RJ Serrana Compressores atende indústrias da Região Serrana e Meio Oeste de SC: compressores parafuso, secadores, tratamento de condensado, locação e contratos de manutenção.
+
+Como está o controle dos compressores hoje na <em>[Empresa]</em>? Plano próprio, contrato externo, ou ainda no modelo "apaga incêndio"?
+
+A resposta me ajuda a direcionar o contato certo da nossa equipe técnica — sem complicação e sem compromisso.
+
+Até logo, <em>[Seu nome]</em> | Grupo RJ Compressores | (49) 3240.0901</div><div class="dica do">✅ E-mail validado em campo.</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 08 — Para Gerente / Diretor</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Gestão de ar comprimido na [Empresa] — risco que passa despercebido</span></div>
+    <div class="script">Olá, <em>[Nome]</em>!
+
+Uma parada não programada no sistema de ar comprimido pode travar a linha de produção inteira. É um risco que a maioria das indústrias só percebe quando acontece.
+
+O Grupo RJ Compressores oferece contratos preventivos com plano por horímetro, técnico dedicado e relatório de cada intervenção — garantindo previsibilidade operacional.
+
+Faria sentido uma conversa rápida sobre a gestão do ar comprimido na <em>[Empresa]</em>?
+
+Até logo, <em>[Seu nome]</em> | (49) 3240.0901</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 09 — Para Comprador / Suprimentos</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Contrato de manutenção de compressores — proposta para [Empresa]</span></div>
+    <div class="script">Olá, <em>[Nome]</em>!
+
+Sou do Grupo RJ Compressores — especialistas em sistemas de ar comprimido industrial na região. Atendemos empresas do setor de <em>[segmento]</em> com contratos de manutenção preventiva de custo previsível e escopo definido.
+
+Caso a <em>[Empresa]</em> esteja em processo de cotação ou queira avaliar alternativas, podemos apresentar nossa proposta. Contratos anuais, visitas programadas e SLA garantido.
+
+Até logo, <em>[Seu nome]</em> | (49) 3240.0901</div><div class="dica di">💡 Para comprador: linguagem de contrato, custo e SLA.</div></div></details>
+    <div class="sub">Follow-up — Sem Resposta</div>
+    <details class="toque"><summary><span class="tl">Script 10 — Follow-up leve (5 dias sem resposta)</span><span class="tr"><span class="badge bm">Follow-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Re: [mesmo assunto do e-mail anterior]</span></div>
+    <div class="script">Olá, <em>[Nome]</em>! Só passando pra garantir que o e-mail anterior chegou bem. Se não for o momento certo ou preferir que eu fale com outra pessoa da equipe, me avisa — sem problema. Até logo, <em>[Seu nome]</em></div>
+    <div class="dica dw">⚠️ Máximo 2 follow-ups por e-mail. Depois mude o canal ou pause 30 dias.</div></div></details>
+  </div>
+</div>
+
+<!-- C03 WHATSAPP -->
+<div class="cenario" data-cat="scripts" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno quente" data-canal="whatsapp" id="c03">
+  <div class="ch" onclick="tog('c03')">
+    <div class="ch-left"><div class="cnum">03</div><div><div class="ctit">Scripts WhatsApp</div><div class="csub">Abordagem, follow-up e indicação</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">WhatsApp</span><span class="ctag">Todos os perfis</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <div class="dica dw" style="margin-bottom:12px">⚠️ Use apenas com número por indicação, fornecido pelo lead, ou como follow-up de e-mail. Nunca com número de lista.</div>
+    <details class="toque"><summary><span class="tl">Script 11 — Abordagem curta</span><span class="tr"><span class="badge bf">Frio</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Olá, <em>[Nome]</em>! Sou <em>[Seu nome]</em>, do Grupo RJ Compressores — trabalhamos com manutenção e soluções de ar comprimido na região serrana de SC. Tenho algumas informações úteis pra quem cuida da manutenção industrial. Posso te mandar um material rápido?</div><div class="dica di">💡 Sempre peça permissão antes de mandar material.</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 12 — Follow-up de e-mail</span><span class="tr"><span class="badge bm">Follow-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Olá, <em>[Nome]</em>! Aqui é o <em>[Seu nome]</em>, do Grupo RJ Compressores. Te mandei um e-mail há alguns dias sobre manutenção de compressores — não sei se chegou. Posso te mandar aqui mesmo? Só uma conversa rápida, sem compromisso.</div></div></details>
+    <details class="toque"><summary><span class="tl">Script 13 — Por indicação</span><span class="tr"><span class="badge br">✅ Alta conversão</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Olá, <em>[Nome]</em>! O <em>[Nome de quem indicou]</em> me passou seu contato — trabalho com soluções de ar comprimido para indústrias da região e ele achou que fazia sentido a gente conversar. Tem 10 min pra eu te explicar o que fazemos?</div><div class="dica do">✅ Sempre mencione o nome de quem indicou logo no início.</div></div></details>
+    <div class="tips">
+      <div class="tip"><strong>🕐 Horário</strong>8h–11h ou 14h–17h. Evite segundas de manhã.</div>
+      <div class="tip"><strong>📵 Sem áudio</strong>Nunca no primeiro contato. Só texto.</div>
+      <div class="tip"><strong>📎 Sem PDF</strong>Peça permissão antes de mandar arquivo.</div>
+      <div class="tip"><strong>⏳ Pausa</strong>Sem resposta em 48h: 1 follow-up. Depois pause 15 dias.</div>
+    </div>
+  </div>
+</div>
+
+<!-- C04 INDICAÇÃO -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="quente" data-canal="linkedin email whatsapp ligacao" id="c04">
+  <div class="ch" onclick="tog('c04')">
+    <div class="ch-left"><div class="cnum">04</div><div><div class="ctit">Cadência — Prospecção por Indicação</div><div class="csub">6 toques | Lead vem recomendado por um contato</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Indicação</span><span class="ctag">Quente</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail (mesmo dia)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Indicação recebida — podemos conversar?</span></div>
+    <div class="script">Olá, <em>[Nome do contato original]</em>, obrigado por me direcionar!
+---
+Olá, <em>[Nome do indicado]</em>! Como mencionado pelo <em>[Nome do contato original]</em>, estou entrando em contato porque ajudamos indústrias da região com soluções em ar comprimido — contratos de manutenção preventiva, compressores parafuso, secadores e tratamento de condensado.
+
+Se fizer sentido, gostaria de agendar um bate-papo rápido. Qual seria o melhor horário?
+
+Até logo, <em>[Seu nome]</em> | Grupo RJ Compressores | (49) 3240.0901</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn (mesmo dia)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! Quem me indicou falar contigo foi o <em>[Nome do contato original]</em>. Trabalho com soluções de ar comprimido para indústrias da região. Aceita a conexão?</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Ligação (1 dia depois)</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script"><strong>Se atender:</strong> apresentar quem indicou, motivo do contato e propor conversa rápida.
+<strong>Se não atender — enviar e-mail:</strong>
+"Oi <em>[Nome]</em>, tentei falar contigo. Liguei do (49) 3240.0901. Quem me indicou foi o <em>[Nome do contato original]</em> — queria saber se faz sentido batermos um papo rápido sobre ar comprimido aí na empresa."</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — E-mail de reforço (2 dias depois)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Podemos falar sobre ar comprimido na [Empresa]?</span></div>
+    <div class="script">Oi <em>[Nome]</em>! O <em>[Nome do contato original]</em> mencionou que você é a melhor pessoa para conversarmos sobre a gestão dos compressores aí na <em>[Empresa]</em>. Nosso foco: plano preventivo, técnico dedicado, relatório de acompanhamento. Você teria 20 minutos essa semana? Abs, <em>[Seu nome]</em></div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 5 — LinkedIn pós-conexão</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>, obrigado por aceitar! O <em>[Nome do contato original]</em> indicou você como a pessoa certa para conversarmos. Temos ajudado indústrias da região a evitar paradas com plano preventivo estruturado. Que tal um papo rápido?</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 6 — LinkedIn reforço (2 dias depois)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>, imagino que esteja na correria! O <em>[Nome do contato original]</em> comentou que você cuida dessa parte na empresa. Se fizer sentido, me avisa e marcamos algo rápido!</div>
+    <div class="dica dw">💡 Sem resposta após toque 6: pause 30 dias e retome com novo gancho.</div></div></details>
+  </div>
+</div>
+
+<!-- C05 SUMIU -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="morno" data-canal="linkedin email whatsapp ligacao" id="c05">
+  <div class="ch" onclick="tog('c05')">
+    <div class="ch-left"><div class="cnum">05</div><div><div class="ctit">Cadência — Confirmou interesse e sumiu</div><div class="csub">6 toques | Lead disse "é comigo" mas parou de responder</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Morno</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail (logo após o "é comigo")</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Bora conversar sobre ar comprimido na [Empresa]?</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Valeu por confirmar que esse assunto está com você. Somos especializados em sistemas de ar comprimido industrial — compressores parafuso, secadores, tratamento de condensado e contratos preventivos. Que tal marcarmos um papo rápido? Me sugere um horário. Abs, <em>[Seu nome]</em> | (49) 3240.0901</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn (1 dia depois)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! A gente trocou uma ideia por e-mail sobre ar comprimido. Como você cuida dessa parte, resolvi te procurar aqui também. Me avisa se fizer sentido seguirmos!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Ligação (1 a 2 dias depois)</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">"Oi <em>[Nome]</em>, aqui é o <em>[Seu nome]</em>, do Grupo RJ. A gente se falou por e-mail sobre os compressores aí na <em>[Empresa]</em> — você comentou que esse assunto era com você. Podemos alinhar um papo rápido?"</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — E-mail curto (2 dias depois)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Sobre nossa conversa recente</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Tentei te ligar e deixei mensagem no LinkedIn. Se tiver 15 min essa semana, me adapto à sua agenda. Me avisa aqui ou pelo WhatsApp!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 5 — LinkedIn reforço (2 dias depois)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! Imagino que esteja na correria. Temos ajudado indústrias a reduzir paradas e organizar o plano preventivo dos compressores. Me dá um toque se fizer sentido!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 6 — Break-up</span><span class="tr"><span class="badge bbu">🔴 Break-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>A gente deixa pra outro momento?</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Imagino que agora não seja a prioridade. Se quiser retomar sobre gestão de ar comprimido ou precisar de suporte técnico nos compressores, estarei à disposição. Forte abraço!</div>
+    <div class="dica do">💡 E-mail de break-up tem alta taxa de resposta — muitos leads retomam aqui.</div></div></details>
+  </div>
+</div>
+
+<!-- C06 CATALOGO -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="morno" data-canal="linkedin email whatsapp ligacao" id="c06">
+  <div class="ch" onclick="tog('c06')">
+    <div class="ch-left"><div class="cnum">06</div><div><div class="ctit">Cadência — Lead pediu catálogo / folder</div><div class="csub">6 toques | Transformar pedido de material em conversa real</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Morno</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail com folder (imediato)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Como podemos te ajudar melhor?</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Segue em anexo nosso folder com soluções em geração e tratamento de ar comprimido industrial.
+
+Mas queria te perguntar: tem algo específico que está buscando resolver? Água na linha, queda de pressão, compressor parando fora de hora, falta de plano preventivo?
+
+Me dizendo um pouco mais, consigo mandar algo bem mais direcionado.
+
+Abs, <em>[Seu nome]</em> | (49) 3240.0901</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn (mesmo dia)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>! A gente trocou um e-mail sobre ar comprimido e você me pediu nosso folder. Resolvi te procurar aqui também. Vamos nos conectar?</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — LinkedIn pós-conexão</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Fala, <em>[Nome]</em>, obrigado pela conexão! Se tiver conseguido ver o folder, queria entender qual solução chamou mais atenção — compressores, secadores, contratos de manutenção. Assim posso mandar algo mais alinhado com os desafios de vocês.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — Ligação (2 dias depois)</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">"Oi <em>[Nome]</em>, aqui é o <em>[Seu nome]</em>, do Grupo RJ. Você me pediu nosso folder por e-mail — queria saber se deu pra ver e se faria sentido conversarmos rapidinho sobre o ar comprimido aí na <em>[Empresa]</em>."</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 5 — E-mail follow-up (2 dias depois)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Deu tempo de olhar o folder?</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Te mandei o folder na semana passada. Tem alguma solução que faça mais sentido agora — manutenção preventiva, secagem do ar, troca de compressor? Posso mandar algo mais direto com um caso real similar ao de vocês.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 6 — Break-up</span><span class="tr"><span class="badge bbu">🔴 Break-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Fechamos por aqui?</span></div>
+    <div class="script">Fala, <em>[Nome]</em>! Como não tive mais retorno, imagino que agora não seja o melhor momento. Se quiser retomar — avaliar contrato preventivo ou resolver algo específico nos compressores — estarei por aqui. Forte abraço!</div></div></details>
+  </div>
+</div>
+
+<!-- C07 FORNECEDOR -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno" data-canal="linkedin email whatsapp ligacao" id="c07">
+  <div class="ch" onclick="tog('c07')">
+    <div class="ch-left"><div class="cnum">07</div><div><div class="ctit">Cadência — Lead já tem fornecedor</div><div class="csub">6 toques | Plantar semente para quando surgir insatisfação</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Frio/Morno</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail (resposta imediata)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Uma nova referência pra você avaliar</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Obrigado pelo retorno — totalmente compreensível. Só queria deixar uma possibilidade aberta: muitas indústrias nos procuram pra ter um plano B confiável. Em paradas críticas, uma segunda opção técnica na região pode fazer toda a diferença. Se fizer sentido, podemos bater um papo rápido. Sem compromisso. Abs, <em>[Seu nome]</em></div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn (mesmo dia)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>, vi que vocês já têm fornecedor — sem problema! Como apoiamos várias indústrias da região, achei interessante deixar esse canal aberto. Se quiser trocar ideia em algum momento, é só chamar!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Ligação (1 a 2 dias depois)</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">"Oi <em>[Nome]</em>, aqui é o <em>[Seu nome]</em>. Vi que vocês já têm fornecedor — super tranquilo. Mas muitos clientes nossos gostam de manter uma segunda opção técnica de confiança para emergências. Pensei em marcar um papo rápido pra você conhecer como trabalhamos."</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — E-mail reforço (2 dias depois)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Só pra deixar meu contato por aqui</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Fico à disposição caso queiram comparar fornecedores, avaliar um segundo contrato técnico ou precisar de suporte em algum equipamento que o fornecedor atual não atende. Na área de ar comprimido, ter uma segunda referência na região pode fazer muita diferença.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 5 — LinkedIn reforço (2 dias depois)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! Só passei pra reforçar que fico à disposição caso queiram conhecer novas referências em ar comprimido. Atendemos indústrias bem parecidas com a <em>[Empresa]</em> — sempre surgem boas ideias nessas conversas.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 6 — Break-up</span><span class="tr"><span class="badge bbu">🔴 Break-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Pra fechar nosso ciclo de conversa</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Como não tivemos avanço, imagino que agora não seja prioridade. Fico à disposição se no futuro quiserem avaliar novas soluções. Grande abraço!</div></div></details>
+  </div>
+</div>
+
+<!-- C08 SEM DEMANDA -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno" data-canal="linkedin email whatsapp ligacao" id="c08">
+  <div class="ch" onclick="tog('c08')">
+    <div class="ch-left"><div class="cnum">08</div><div><div class="ctit">Cadência — Sem demanda no momento</div><div class="csub">6 toques | "Não temos projeto agora" — manter presença</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Frio/Morno</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail (resposta imediata)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Possibilidades mesmo sem demanda ativa</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Entendo que no momento não exista demanda ativa — mas muitas vezes o maior impacto é gerado antes dos problemas aparecerem. Temos ajudado indústrias a identificar melhorias que passavam batidas: queda de pressão, drenos com defeito, consumo de energia acima do necessário. Posso te mostrar em 15 min como temos feito isso. Abs, <em>[Seu nome]</em></div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn (mesmo dia)</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! Mesmo sem demanda ativa, temos ajudado indústrias a identificar melhorias no ar comprimido que não estavam no radar. Achei que faria sentido estarmos em contato.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Ligação (1 a 2 dias depois)</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">"Oi <em>[Nome]</em>, aqui é o <em>[Seu nome]</em>. Sei que agora não têm projetos — mas justamente por isso achei que valeria nosso papo. Em vários casos ajudamos clientes a encontrar melhorias nos compressores que nem estavam no radar. É muito mais barato resolver antes de uma parada."</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — E-mail com insight (2 dias depois)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Um caso real sem demanda ativa</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Um cliente que começamos atender sem demanda definida: fizemos uma visita técnica e descobrimos perda de pressão por vazamentos não mapeados — custo invisível todo mês na energia. Resolvemos em uma intervenção e o retorno foi imediato. Talvez valha olhar isso aí também.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 5 — LinkedIn pós-conexão</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>, obrigado pela conexão! Muitas vezes, só uma lente técnica externa já encontra ganhos escondidos — eficiência, consumo ou confiabilidade dos equipamentos. Fica a dica!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 6 — Break-up</span><span class="tr"><span class="badge bbu">🔴 Break-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Me coloco à disposição</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Imagino que agora não seja prioridade — sem problemas. Quando fizer sentido olhar melhorias no ar comprimido, estarei à disposição. Forte abraço!</div></div></details>
+  </div>
+</div>
+
+<!-- C09 PEDIU LIGAÇÃO -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="quente morno" data-canal="ligacao" id="c09">
+  <div class="ch" onclick="tog('c09')">
+    <div class="ch-left"><div class="cnum">09</div><div><div class="ctit">Cadência — Lead pediu ligação</div><div class="csub">Estrutura da ligação + follow-up pós-call</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Ligação</span><span class="ctag">Quente/Morno</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — Confirmação da ligação</span><span class="tr"><span class="badge be">📧 E-mail/WA</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! Ótimo, vamos falar por telefone. Meu número é (49) 3240.0901. Qual o melhor horário pra eu te ligar? Assim já me preparo com as informações certas sobre a <em>[Empresa]</em>.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — Script da ligação</span><span class="tr"><span class="badge bli">📞 Ligação</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script"><strong>Abertura:</strong>
+"Oi <em>[Nome]</em>, aqui é o <em>[Seu nome]</em>, do Grupo RJ Compressores. Como você tá?"
+
+<strong>Contexto:</strong>
+"Te procurei porque trabalhamos com gestão de ar comprimido industrial — e queria entender como está isso aí na <em>[Empresa]</em>."
+
+<strong>Perguntas de qualificação:</strong>
+— Quantos compressores vocês têm em operação?
+— Como está o plano de manutenção hoje — contrato externo ou equipe própria?
+— Já tiveram paradas não programadas por problema no compressor?
+— Os equipamentos rodam em turno único ou contínuo?
+
+<strong>Proposta de próximo passo:</strong>
+"Faz sentido eu enviar nosso consultor técnico até vocês para uma visita rápida? Em 30 minutos levantamos o que precisa para montar uma proposta alinhada."</div>
+    <div class="dica di">💡 Nunca saia da ligação sem um próximo passo concreto — visita, proposta ou data de retorno.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — E-mail pós-ligação (mesmo dia)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Resumo da nossa conversa — próximos passos</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Foi ótimo falar contigo. Conforme conversamos, vou <em>[próximo passo: enviar proposta / agendar visita / retornar em X data]</em>. Qualquer dúvida, estou à disposição. Abs, <em>[Seu nome]</em> | Grupo RJ Compressores</div>
+    <div class="dica do">✅ E-mail pós-ligação é essencial — registra o que foi combinado.</div></div></details>
+  </div>
+</div>
+
+<!-- C10 INDICOU OUTRO -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="morno quente" data-canal="linkedin email whatsapp" id="c10">
+  <div class="ch" onclick="tog('c10')">
+    <div class="ch-left"><div class="cnum">10</div><div><div class="ctit">Cadência — Lead indicou outro contato</div><div class="csub">Redirecionado para compras, outro gestor ou responsável</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Morno/Quente</span><span class="ctag">Multi-canal</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail para o novo contato</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Indicação do [Nome de quem indicou] — podemos conversar?</span></div>
+    <div class="script">Olá, <em>[Nome do novo contato]</em>! O <em>[Nome de quem indicou]</em>, da <em>[Empresa]</em>, me direcionou para você como responsável por <em>[manutenção / suprimentos / compras]</em>.
+
+Sou do Grupo RJ Compressores — trabalhamos com soluções em ar comprimido industrial. Para te mandar algo realmente relevante, me conta: como está a gestão dos compressores aí na <em>[Empresa]</em> hoje?
+
+Abs, <em>[Seu nome]</em> | (49) 3240.0901</div>
+    <div class="dica do">✅ Sempre mencione quem indicou logo no início — quebra o gelo imediatamente.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — LinkedIn para o novo contato</span><span class="tr"><span class="badge bl">💼 LinkedIn</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! O <em>[Nome de quem indicou]</em> me passou seu contato — trabalho com soluções de ar comprimido para indústrias da região e ele achou que faria sentido a gente conversar. Aceita a conexão?</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Follow-up (3 dias sem resposta)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Re: Indicação do [Nome]</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Só passando pra garantir que meu e-mail chegou. O <em>[Nome de quem indicou]</em> mencionou que você seria a melhor pessoa para conversarmos. Quando tiver um momento, me avisa!</div></div></details>
+  </div>
+</div>
+
+<!-- C11 PÓS-VISITA -->
+<div class="cenario" data-cat="cadencias" data-perfil="pcm comprador gerente coordenador" data-temp="quente" data-canal="email whatsapp" id="c11">
+  <div class="ch" onclick="tog('c11')">
+    <div class="ch-left"><div class="cnum">11</div><div><div class="ctit">Cadência — Pós-visita técnica</div><div class="csub">Follow-up após o consultor visitar o cliente</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Quente</span><span class="ctag">E-mail/WA</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">Toque 1 — E-mail pós-visita (mesmo dia)</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Visita realizada — próximos passos</span></div>
+    <div class="script">Olá, <em>[Nome]</em>! Foi uma ótima visita — obrigado pela atenção da equipe. Conforme levantado pelo nosso consultor, vamos preparar uma proposta considerando <em>[equipamentos, escopo, frequência levantados]</em>. Prazo: <em>[X dias úteis]</em>. Qualquer dúvida, estou à disposição. Abs, <em>[Seu nome]</em> | Grupo RJ Compressores</div>
+    <div class="dica do">✅ E-mail no mesmo dia — enquanto a impressão está fresca.</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 2 — WhatsApp (1 dia depois)</span><span class="tr"><span class="badge bw">💬 WhatsApp</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="script">Oi <em>[Nome]</em>! Foi ótimo visitar vocês ontem. Estamos preparando a proposta — te mando até <em>[prazo]</em>. Qualquer dúvida, me chama aqui!</div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 3 — Envio da proposta</span><span class="tr"><span class="badge be">📧 E-mail</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Proposta Técnica — [Empresa] × Grupo RJ Compressores</span></div>
+    <div class="script">Olá, <em>[Nome]</em>! Conforme combinado, segue em anexo nossa proposta técnica e comercial para o contrato de manutenção preventiva dos compressores da <em>[Empresa]</em>. A proposta contempla: <em>[resumo do escopo]</em>. Estou à disposição para ajustar o escopo se necessário. Abs, <em>[Seu nome]</em></div></div></details>
+    <details class="toque"><summary><span class="tl">Toque 4 — Follow-up proposta (3 dias sem resposta)</span><span class="tr"><span class="badge bm">Follow-up</span><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="assunto">Assunto: <span>Re: Proposta Técnica — [Empresa]</span></div>
+    <div class="script">Oi <em>[Nome]</em>! Só confirmando que a proposta chegou bem e vendo se surgiu alguma dúvida. Se precisar de ajuste no escopo ou condições, é só falar!</div></div></details>
+  </div>
+</div>
+
+<!-- C12 OBJEÇÕES -->
+<div class="cenario" data-cat="objecoes" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno quente" data-canal="linkedin email whatsapp ligacao" id="c12">
+  <div class="ch" onclick="tog('c12')">
+    <div class="ch-left"><div class="cnum">12</div><div><div class="ctit">Objeções Comuns — Como Responder</div><div class="csub">Respostas prontas para as principais objeções</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Todos os perfis</span><span class="ctag">Todos os canais</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <details class="toque"><summary><span class="tl">"Já temos fornecedor"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Não quer mudar agora, mas pode estar insatisfeito.</div>
+    <div class="script">"Entendo, não vim propor troca. Mas posso te mostrar como trabalhamos? Às vezes vale ter uma segunda opção técnica de confiança — especialmente em paradas críticas onde o fornecedor atual pode não atender rápido."</div></div></details>
+    <details class="toque"><summary><span class="tl">"Não é o momento"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Sem urgência ou orçamento agora.</div>
+    <div class="script">"Sem problema. Posso entrar em contato em <em>[mês]</em>? Assim já fico na sua lista quando surgir a necessidade."</div>
+    <div class="dica dw">⚠️ Sempre defina uma data e registre no Pappsales.</div></div></details>
+    <details class="toque"><summary><span class="tl">"Manda material que avalio"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Forma educada de encerrar sem compromisso.</div>
+    <div class="script">Mande o folder + agende follow-up em 7 dias. Não aguarde o retorno — ele provavelmente não virá sozinho.</div></div></details>
+    <details class="toque"><summary><span class="tl">"Nosso compressor é diferente / marca específica"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Dúvida sobre capacidade técnica do Grupo RJ.</div>
+    <div class="script">"Que equipamento vocês têm? Trabalhamos com as principais marcas do mercado — seria ótimo confirmar que temos cobertura pra vocês antes de marcarmos uma visita."</div></div></details>
+    <details class="toque"><summary><span class="tl">"Fala com o compras" / "Não sou eu"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Não é o decisor — ou não quer decidir.</div>
+    <div class="script">"Claro! Você consegue me passar o contato? Assim já chego lá com o contexto técnico que você me passou."</div></div></details>
+    <details class="toque"><summary><span class="tl">"Tá caro" / "Outro fornecedor é mais barato"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Compara preço sem comparar escopo.</div>
+    <div class="script">"Entendo. O custo do contrato preventivo parece alto até comparar com o custo de uma parada não programada — uma hora de linha parada por falta de ar pode custar muito mais que o contrato inteiro. Posso te mostrar como nosso escopo se compara ao que vocês têm hoje?"</div></div></details>
+    <details class="toque"><summary><span class="tl">"Equipamentos em garantia — manutenção pelo fabricante"</span><span class="tr"><span class="ta">▼</span></span></summary>
+    <div class="tb"><div class="dica di">💡 Decisão correta — mas abre janela futura.</div>
+    <div class="script">"Faz todo sentido manter pelo fabricante enquanto está na garantia. Quando os equipamentos saírem, me chama — conseguimos montar um plano preventivo bem estruturado e com custo mais competitivo. Tem previsão de quando isso acontece?"</div></div></details>
+  </div>
+</div>
+
+<!-- C13 CHECKLIST -->
+<div class="cenario" data-cat="checklist" data-perfil="pcm comprador gerente coordenador" data-temp="frio morno quente" data-canal="linkedin email whatsapp ligacao" id="c13">
+  <div class="ch" onclick="tog('c13')">
+    <div class="ch-left"><div class="cnum">13</div><div><div class="ctit">Checklist Pré-Abordagem</div><div class="csub">Antes de mandar qualquer mensagem — sem exceção</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><div class="ctags"><span class="ctag">Todos os perfis</span><span class="ctag">Todos os canais</span></div><div class="carrow">▼</div></div>
+  </div>
+  <div class="cb">
+    <ul class="cl">
+      <li>Pesquisei o nome correto e o cargo do contato</li>
+      <li>Sei o nome da empresa e o segmento industrial</li>
+      <li>Personalizei o script — não deixei [Empresa] ou [Nome] em branco</li>
+      <li>Identifiquei o perfil (PCM, Comprador, Gerente, Coordenador) e usei o script correto</li>
+      <li>Escolhi o canal certo para o momento (LinkedIn para frios, WhatsApp para indicações)</li>
+      <li>O material em anexo está atualizado — folder Grupo RJ versão atual</li>
+      <li>Defini qual é o próximo passo caso ele responda (visita? ligação? proposta?)</li>
+      <li>Registrei o contato no CRM (Pappsales) antes de enviar</li>
+      <li>Verifiquei se esse lead já foi abordado antes — evitar duplicidade</li>
+    </ul>
+  </div>
+</div>
+
+<div class="vazio" id="vazio" style="display:none">
+  <div class="vazio-icon">🔍</div>
+  <p>Nenhum cenário encontrado com os filtros selecionados.<br>Tente combinar filtros diferentes.</p>
+</div>
+
+</div>
+
+<div class="footer">
+  <strong>Grupo RJ Compressores</strong> — Playbook Comercial v2.0 · Unificado · Uso interno · Emissão: Maio/2026<br>
+  Material em construção — contribua com scripts que funcionaram no campo.
+</div>
+
+<script>
+const F={cat:'todos',perfil:'todos',temp:'todos',canal:'todos'};
+const TOTAL=13;
+document.querySelectorAll('.filtro-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const f=b.dataset.f,v=b.dataset.v;
+    F[f]=v;
+    document.querySelectorAll(`[data-f="${f}"]`).forEach(x=>x.classList.remove('at','at-p','at-t','at-c'));
+    const cls=f==='perfil'?'at-p':f==='temp'?'at-t':f==='canal'?'at-c':'at';
+    b.classList.add(cls);
+    aplicar();
+  });
+});
+function aplicar(){
+  let n=0;
+  document.querySelectorAll('.cenario').forEach(c=>{
+    const ok=
+      (F.cat==='todos'||c.dataset.cat===F.cat)&&
+      (F.perfil==='todos'||c.dataset.perfil.includes(F.perfil))&&
+      (F.temp==='todos'||c.dataset.temp.includes(F.temp))&&
+      (F.canal==='todos'||c.dataset.canal.includes(F.canal));
+    c.classList.toggle('oculto',!ok);
+    if(ok)n++;
+  });
+  document.getElementById('count').textContent=n;
+  document.getElementById('vazio').style.display=n===0?'block':'none';
+}
+function limpar(){
+  Object.keys(F).forEach(k=>F[k]='todos');
+  document.querySelectorAll('.filtro-btn').forEach(b=>{
+    b.classList.remove('at','at-p','at-t','at-c');
+    if(b.dataset.v==='todos')b.classList.add('at');
+  });
+  aplicar();
+}
+function tog(id){
+  document.getElementById(id).classList.toggle('aberto');
+}
+</script>
+</body>
+</html>
